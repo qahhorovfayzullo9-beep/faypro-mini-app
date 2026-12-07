@@ -4,41 +4,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1120">
+
     <title>FAYPRO Converter</title>
 
     <link rel="stylesheet" href="style.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
+
 <body>
 
     <div class="app">
+
         <header>
             <h1>FAYPRO</h1>
             <p>VALYUTA KONVERTORI</p>
         </header>
 
         <main>
+
             <div class="converter-card">
+
+                <!-- BIRINCHI VALYUTA -->
                 <label>MENDA BOR</label>
 
                 <div class="currency-row">
-                    <select id="fromCurrency"></select>
-                    <input id="amount" type="number" value="100" min="0">
+
+                    <div class="currency-select">
+
+                        <input
+                            type="text"
+                            id="fromSearch"
+                            placeholder="Valyuta qidirish..."
+                            autocomplete="off"
+                        >
+
+                        <select id="fromCurrency"></select>
+
+                    </div>
+
+                    <input
+                        id="amount"
+                        type="number"
+                        value="100"
+                        min="0"
+                        step="any"
+                        placeholder="Miqdor"
+                    >
+
                 </div>
 
-                <button id="swapButton" class="swap">⇅</button>
+                <!-- VALYUTANI ALMASHTIRISH -->
+                <button id="swapButton" class="swap" type="button">
+                    ⇅
+                </button>
 
+                <!-- IKKINCHI VALYUTA -->
                 <label>OLMOQCHIMAN</label>
 
                 <div class="currency-row">
-                    <select id="toCurrency"></select>
+
+                    <div class="currency-select">
+
+                        <input
+                            type="text"
+                            id="toSearch"
+                            placeholder="Valyuta qidirish..."
+                            autocomplete="off"
+                        >
+
+                        <select id="toCurrency"></select>
+
+                    </div>
+
                     <div id="result">0.00</div>
+
                 </div>
 
-                <p id="rateInfo">Kurs yuklanmoqda...</p>
+                <!-- KURS MA'LUMOTI -->
+                <p id="rateInfo">
+                    Kurs yuklanmoqda...
+                </p>
+
             </div>
 
+            <!-- KALKULYATOR -->
             <div class="calculator">
+
                 <button data-number="7">7</button>
                 <button data-number="8">8</button>
                 <button data-number="9">9</button>
@@ -55,14 +107,18 @@
                 <button data-number=".">.</button>
 
                 <button class="zero" data-number="0">0</button>
+
             </div>
+
         </main>
 
         <footer>
             <p>FAYPRO BOT • Currency Converter</p>
         </footer>
+
     </div>
 
     <script src="script.js"></script>
+
 </body>
 </html>
