@@ -1,0 +1,143 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #0b1120;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.app {
+    width: 100%;
+    max-width: 500px;
+    margin: auto;
+    padding: 25px 18px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 30px;
+    letter-spacing: 3px;
+    color: #38bdf8;
+}
+
+header p {
+    color: #94a3b8;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-top: 6px;
+}
+
+.converter-card {
+    background: #172337;
+    border: 1px solid #26364e;
+    border-radius: 20px;
+    padding: 22px;
+    position: relative;
+}
+
+label {
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+}
+
+.currency-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+select {
+    background: #26364e;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 8px;
+    font-size: 15px;
+    width: 115px;
+    outline: none;
+}
+
+input,
+#result {
+    background: transparent;
+    color: white;
+    border: none;
+    width: 100%;
+    min-width: 0;
+    text-align: right;
+    font-size: 25px;
+    font-weight: bold;
+    outline: none;
+}
+
+#result {
+    color: #38bdf8;
+    overflow-wrap: anywhere;
+}
+
+.swap {
+    display: block;
+    margin: 18px auto;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: #0ea5e9;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+#rateInfo {
+    color: #94a3b8;
+    font-size: 11px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.calculator {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.calculator button {
+    height: 58px;
+    border: 1px solid #26364e;
+    border-radius: 13px;
+    background: #172337;
+    color: white;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.calculator button:active,
+.swap:active {
+    opacity: 0.7;
+}
+
+.calculator .zero {
+    grid-column: span 4;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 30px;
+}
