@@ -9,12 +9,16 @@ if (tg) {
 // HTML elementlari
 const fromCurrency = document.getElementById("fromCurrency");
 const toCurrency = document.getElementById("toCurrency");
+
+const fromSearch = document.getElementById("fromSearch");
+const toSearch = document.getElementById("toSearch");
+
 const amountInput = document.getElementById("amount");
 const resultElement = document.getElementById("result");
 const rateInfo = document.getElementById("rateInfo");
 const swapButton = document.getElementById("swapButton");
 
-// Valyutalar
+// Valyutalar ro'yxati
 const currencies = [
     "UZS", "USD", "EUR", "RUB", "GBP", "CNY",
     "JPY", "CHF", "CAD", "AUD", "NZD", "SEK",
@@ -23,24 +27,46 @@ const currencies = [
     "MXN", "THB", "IDR", "MYR", "PHP", "ILS"
 ];
 
-// Valyutalarni ro'yxatga joylash
-function loadCurrencies() {
-    currencies.forEach(currency => {
-        const option1 = document.createElement("option");
-        option1.value = currency;
-        option1.textContent = currency;
+// Valyuta ro'yxatini yaratish
+function renderCurrencies(selectElement, searchText, preferredValue) {
+    const search = searchText.trim().toUpperCase();
 
-        const option2 = option1.cloneNode(true);
+    const filtered = currencies.filter(currency =>
+        currency.includes(search)
+    );
 
-        fromCurrency.appendChild(option1);
-        toCurrency.appendChild(option2);
+    selectElement.innerHTML = "";
+
+    if (filtered.length === 0) {
+        const option = document.createElement("option");
+        option.textContent = "Topilmadi";
+        option.disabled = true;
+        option.selected = true;
+        selectElement.appendChild(option);
+        return;
+    }
+
+    filtered.forEach(currency => {
+        const option = document.createElement("option");
+        option.value = currency;
+        option.textContent = currency;
+        selectElement.appendChild(option);
     });
 
-    fromCurrency.value = "USD";
-    toCurrency.value = "UZS";
+    if (filtered.includes(preferredValue)) {
+        selectElement.value = preferredValue;
+    } else {
+        selectElement.value = filtered[0];
+    }
 }
 
-// CBU kurslarini olish
+// Dastlabki valyutalarni yuklash
+function loadCurrencies() {
+    renderCurrencies(fromCurrency, "", "USD");
+    renderCurrencies(toCurrency, "", "UZS");
+}
+
+// CBU kurslari
 let cbuRates = {};
 
 async function loadCBURates() {
@@ -62,6 +88,13 @@ async function loadCBURates() {
     });
 }
 
+// Sonlarni formatlash
+function formatNumber(number) {
+    return new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 4
+    }).format(number);
+}
+
 // Hisoblash
 let requestNumber = 0;
 
@@ -71,6 +104,8 @@ async function convertCurrency() {
     const from = fromCurrency.value;
     const to = toCurrency.value;
     const amount = Number(amountInput.value);
+
+    if (!from || !to) return;
 
     if (!Number.isFinite(amount) || amount < 0) {
         resultElement.textContent = "0";
@@ -87,7 +122,7 @@ async function convertCurrency() {
     try {
         let rate;
 
-        // UZS bilan hisoblash
+        // UZS bilan konvertatsiya
         if (from === "UZS" || to === "UZS") {
             const currency = from === "UZS" ? to : from;
             const uzsRate = cbuRates[currency];
@@ -103,7 +138,7 @@ async function convertCurrency() {
                 : uzsRate;
 
         } else {
-            // Xorijiy valyutalarni o'zaro aylantirish
+            // Xorijiy valyutalar o'rtasida
             const url =
                 `https://api.frankfurter.dev/v1/latest` +
                 `?base=${from}&symbols=${to}`;
@@ -122,6 +157,10 @@ async function convertCurrency() {
 
         if (currentRequest !== requestNumber) return;
 
+        if (!Number.isFinite(rate)) {
+            throw new Error("Kurs ma'lumoti topilmadi");
+        }
+
         const result = amount * rate;
 
         resultElement.textContent = formatNumber(result);
@@ -138,12 +177,31 @@ async function convertCurrency() {
     }
 }
 
-// Sonlarni chiroyli ko'rsatish
-function formatNumber(number) {
-    return new Intl.NumberFormat("en-US", {
-        maximumFractionDigits: 4
-    }).format(number);
-}
+// Birinchi valyutani qidirish
+fromSearch.addEventListener("input", () => {
+    const current = fromCurrency.value;
+
+    renderCurrencies(
+        fromCurrency,
+        fromSearch.value,
+        current
+    );
+
+    convertCurrency();
+});
+
+// Ikkinchi valyutani qidirish
+toSearch.addEventListener("input", () => {
+    const current = toCurrency.value;
+
+    renderCurrencies(
+        toCurrency,
+        toSearch.value,
+        current
+    );
+
+    convertCurrency();
+});
 
 // Kalkulyator tugmalari
 document.querySelectorAll(".calculator button").forEach(button => {
@@ -152,11 +210,17 @@ document.querySelectorAll(".calculator button").forEach(button => {
         const action = button.dataset.action;
 
         if (number !== undefined) {
-            if (number === "." && amountInput.value.includes(".")) {
+            if (
+                number === "." &&
+                amountInput.value.includes(".")
+            ) {
                 return;
             }
 
-            if (amountInput.value === "0" && number !== ".") {
+            if (
+                amountInput.value === "0" &&
+                number !== "."
+            ) {
                 amountInput.value = number;
             } else {
                 amountInput.value += number;
@@ -179,19 +243,23 @@ document.querySelectorAll(".calculator button").forEach(button => {
 // Valyutalarni almashtirish
 swapButton.addEventListener("click", () => {
     const oldFrom = fromCurrency.value;
+    const oldTo = toCurrency.value;
 
-    fromCurrency.value = toCurrency.value;
-    toCurrency.value = oldFrom;
+    fromSearch.value = "";
+    toSearch.value = "";
+
+    renderCurrencies(fromCurrency, "", oldTo);
+    renderCurrencies(toCurrency, "", oldFrom);
 
     convertCurrency();
 });
 
-// O'zgarishlarni kuzatish
+// Tanlov o'zgarganda hisoblash
 fromCurrency.addEventListener("change", convertCurrency);
 toCurrency.addEventListener("change", convertCurrency);
 amountInput.addEventListener("input", convertCurrency);
 
-// Ishga tushirish
+// Dasturni ishga tushirish
 async function startApp() {
     loadCurrencies();
 
@@ -203,6 +271,7 @@ async function startApp() {
     } catch (error) {
         rateInfo.textContent =
             "Kurslarni yuklab bo'lmadi. Internetni tekshiring.";
+
         console.error(error);
     }
 }
