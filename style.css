@@ -141,3 +141,34 @@ footer {
     font-size: 11px;
     margin-top: 30px;
 }
+
+/* Valyuta qidiruv maydonlari */
+.currency-select {
+    width: 145px;
+    min-width: 0;
+}
+
+.currency-select input {
+    width: 100%;
+    background: #26364e;
+    color: white;
+    border: 1px solid #354761;
+    border-radius: 8px;
+    padding: 9px;
+    font-size: 12px;
+    text-align: left;
+    margin-bottom: 7px;
+    outline: none;
+}
+
+.currency-select input:focus {
+    border-color: #38bdf8;
+}
+
+.currency-select input::placeholder {
+    color: #94a3b8;
+}
+
+.currency-select select {
+    width: 100%;
+}
